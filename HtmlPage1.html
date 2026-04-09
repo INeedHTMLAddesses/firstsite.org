@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Mincrosoft Forms OS + BEN.EXE</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: monospace;
+            background: #000;
+            color: #0f0;
+        }
+
+        .screen {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* BOOT */
+        #boot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #0f0;
+        }
+
+        /* BIOS */
+        #bios {
+            background: #001;
+            color: #0f0;
+            padding: 10px;
+        }
+
+        /* DOS */
+        #dos {
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+        }
+
+        #output {
+            flex: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        #prompt-line {
+            display: flex;
+        }
+
+        #input {
+            flex: 1;
+            background: #000;
+            color: #0f0;
+            border: none;
+            outline: none;
+        }
+
+        /* DESKTOP */
+        #desktop {
+            background: linear-gradient(#003,#001);
+            color: #fff;
+            position: relative;
+        }
+
+        /* Taskbar + Пуск */
+        .taskbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 32px;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+        }
+
+        .start-btn {
+            background: #0a60ff;
+            border: none;
+            color: #fff;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        #start-menu {
+            display: none;
+            position: absolute;
+            bottom: 32px;
+            left: 0;
+            width: 220px;
+            background: #222;
+            border: 1px solid #555;
+        }
+
+            #start-menu div {
+                padding: 6px;
+                cursor: pointer;
+            }
+
+                #start-menu div:hover {
+                    background: #444;
+                }
+
+        /* Иконки */
+        .desktop-icon {
+            width: 80px;
+            text-align: center;
+            margin: 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Окна */
+        .window {
+            position: absolute;
+            top: 60px;
+            left: 60px;
+            width: 420px;
+            height: 280px;
+            background: #eee;
+            color: #000;
+            border: 1px solid #555;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+
+        .window-header {
+            background: #0a60ff;
+            color: #fff;
+            padding: 4px 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .window-body {
+            padding: 6px;
+            height: calc(100% - 22px);
+            box-sizing: border-box;
+            overflow: auto;
+        }
+
+        /* BSoD / RSoD */
+        #bsod, #rsod {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+            padding: 20px;
+            font-size: 16px;
+        }
+
+        #bsod {
+            background: #0000aa;
+            color: #fff;
+        }
+
+        #rsod {
+            background: #aa0000;
+            color: #fff;
+        }
+
+        /* BEN popup */
+        .ben-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%,-50%);
+            width: 360px;
+            background: #111;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px;
+            box-shadow: 0 0 20px rgba(0,255,0,0.6);
+        }
+
+            .ben-popup button {
+                margin-top: 10px;
+                background: #0f0;
+                color: #000;
+                border: none;
+                padding: 4px 8px;
+                cursor: pointer;
+            }
+
+        .secret-file {
+            cursor: pointer;
+        }
+
+            .secret-file.found {
+                text-decoration: line-through;
+                color: #888;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- BOOT -->
+    <div id="boot" class="screen">
+        <div>Mincrosoft Forms BIOS v1.0</div>
+        <div>Нажмите D для входа в BIOS</div>
+        <div style="margin-top:2em;">Загрузка...</div>
+    </div>
+
+    <!-- BIOS -->
+    <div id="bios" class="screen">
+        <h3>Mincrosoft Forms BIOS Setup</h3>
+        <p>Это фейковый BIOS. Никаких реальных настроек.</p>
+        <ul>
+            <li>Boot Order: [FORMS HDD] [CD-ROM] [NET]</li>
+            <li>BEN.EXE Simulation: <strong>ENABLED</strong></li>
+        </ul>
+        <p>Нажмите F10 для сохранения и выхода.</p>
+    </div>
+
+    <!-- DOS -->
+    <div id="dos" class="screen">
+        <div id="output">
+            Mincrosoft Forms (FrameWork)
+            Версия 3.0
+
+            Введите HELP для списка команд.
+        </div>
+        <div id="prompt-line">
+            <span>C:\FORMS></span>
+            <input id="input" autofocus>
+        </div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div id="desktop" class="screen">
+        <div class="desktop-icon" id="icon-files">📁<br>Files</div>
+        <div class="desktop-icon" id="icon-editor">📝<br>Editor</div>
+        <div class="desktop-icon" id="icon-browser">🌐<br>Browser</div>
+
+        <div class="taskbar">
+            <button class="start-btn">Пуск</button>
+            <span style="margin-left:10px;">Mincrosoft Forms Shell</span>
+        </div>
+
+        <div id="start-menu">
+            <div id="start-files">Файловый менеджер</div>
+            <div id="start-editor">Текстовый редактор</div>
+            <div id="start-browser">Браузер (виртуальный)</div>
+            <div id="start-bsod">Синий экран (демо)</div>
+            <div id="start-exit-dos">Выход в DOS</div>
+        </div>
+    </div>
+
+    <!-- BSoD -->
+    <div id="bsod" class="screen">
+        <div>
+            Обнаружена проблема, и Windows была остановлена, чтобы предотвратить повреждение компьютера.<br><br>
+            TECH_INFO: FORMS_OS_FAKE_BSOD<br><br>
+            Нажмите любую клавишу для перезагрузки.
+        </div>
+    </div>
+
+    <!-- RSoD (визуальная "инфекция") -->
+    <div id="rsod" class="screen">
+        <div>
+            СИМУЛЯЦИЯ «КРАСНОГО ЭКРАНА».<br><br>
+            FORMS_VIRUS: RED_SCREEN_OF_FORMS (игровой эффект).<br><br>
+            Нажмите R для попытки восстановления.
+        </div>
+    </div>
+
+    <script>
+        let state = "boot"; // boot, bios, dos, desktop, bsod, rsod
+        let bootTimer = null;
+        let infected = false; // только визуальный эффект
+        let benActive = false;
+        let benStep = 0;
+        let secretsFound = 0;
+        const totalSecrets = 3;
+
+        const screens = {
+            boot: document.getElementById("boot"),
+            bios: document.getElementById("bios"),
+            dos: document.getElementById("dos"),
+            desktop: document.getElementById("desktop"),
+            bsod: document.getElementById("bsod"),
+            rsod: document.getElementById("rsod")
+        };
+
+        function showScreen(name) {
+            Object.values(screens).forEach(el => el.style.display = "none");
+            screens[name].style.display = "flex";
+            state = name;
+        }
+
+        function startBoot() {
+            showScreen("boot");
+            bootTimer = setTimeout(() => {
+                if (infected) {
+                    showScreen("rsod");
+                } else {
+                    showScreen("dos");
+                    input.focus();
+                }
+            }, 3000);
+        }
+
+        document.addEventListener("keydown", e => {
+            if (state === "boot" && (e.key === "d" || e.key === "D")) {
+                clearTimeout(bootTimer);
+                showScreen("bios");
+            } else if (state === "bios" && e.key === "F10") {
+                startBoot();
+            } else if (state === "bsod") {
+                infected = false;
+                startBoot();
+            } else if (state === "rsod" && (e.key === "r" || e.key === "R")) {
+                infected = false;
+                startBoot();
+            }
+        });
+
+        /* DOS */
+        const output = document.getElementById("output");
+        const input = document.getElementById("input");
+
+        function print(t = "") {
+            output.textContent += "\n" + t;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        const commands = {
+            help() {
+                return `Команды:
+HELP, CLS, DIR, VER, ASSOC, ATTRIB, ECHO, TYPE, WIN, BSOD`;
+            },
+            cls() { output.textContent = ""; return ""; },
+            dir() {
+                return "FORM.EXE\nKERNEL.SYS\nCOMMAND.FRM\nWIN.FRM\nBEN.EXE";
+            },
+            ver() { return "Mincrosoft Forms DOS v3.0"; },
+            assoc() { return ".txt=txtfile\n.exe=exefile\n.ben=benfile\n.bet=betfile"; },
+            attrib() { return "A  FORM.EXE\nA  COMMAND.FRM\nS  KERNEL.SYS\nA  BEN.EXE"; },
+            echo(args) { return args.join(" "); },
+            type() { return "Файл не найден (симуляция)."; },
+            win() {
+                print("Запуск Mincrosoft Forms GUI...");
+                showScreen("desktop");
+                return "";
+            },
+            bsod() {
+                showScreen("bsod");
+                return "";
+            }
+        };
+
+        input.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                const line = input.value.trim();
+                input.value = "";
+                print("C:\\FORMS>" + line);
+                if (!line) return;
+
+                const [cmd, ...args] = line.split(" ");
+                const fn = commands[cmd.toLowerCase()];
+                if (fn) {
+                    const res = fn(args);
+                    if (res) print(res);
+                } else {
+                    print("Неизвестная команда: " + cmd);
+                }
+            }
+        });
+
+        /* GUI */
+        const startBtn = document.querySelector(".start-btn");
+        const startMenu = document.getElementById("start-menu");
+        const startFiles = document.getElementById("start-files");
+        const startEditor = document.getElementById("start-editor");
+        const startBrowser = document.getElementById("start-browser");
+        const startBsod = document.getElementById("start-bsod");
+        const startExitDos = document.getElementById("start-exit-dos");
+
+        const iconFiles = document.getElementById("icon-files");
+        const iconEditor = document.getElementById("icon-editor");
+        const iconBrowser = document.getElementById("icon-browser");
+
+        startBtn.onclick = () => {
+            startMenu.style.display = startMenu.style.display === "block" ? "none" : "block";
+        };
+
+        startExitDos.onclick = () => {
+            startMenu.style.display = "none";
+            showScreen("dos");
+            print("Возврат в DOS...");
+        };
+
+        startBsod.onclick = () => {
+            startMenu.style.display = "none";
+            showScreen("bsod");
+        };
+
+        function createWindow(title, contentNode) {
+            const win = document.createElement("div");
+            win.className = "window";
+            win.innerHTML = `
+        <div class="window-header">
+          <span>${title}</span>
+          <span style="cursor:pointer;">X</span>
+        </div>
+        <div class="window-body"></div>
+      `;
+            win.querySelector(".window-body").appendChild(contentNode);
+            win.querySelector(".window-header span:last-child").onclick = () => win.remove();
+            screens.desktop.appendChild(win);
+            return win;
+        }
+
+        /* Файловый менеджер + BEN.EXE */
+        function openFileManager() {
+            const div = document.createElement("div");
+            div.innerHTML = `
+        <strong>C:\\FORMS</strong><br>
+        [DIR] SYSTEM<br>
+        [DIR] SECRET<br>
+        FORM.EXE<br>
+        COMMAND.FRM<br>
+        WIN.FRM<br>
+        <span class="file-ben" style="cursor:pointer;color:#900;">BEN.EXE</span>
+        <hr>
+        <strong>C:\\FORMS\\SECRET</strong><br>
+        <span class="secret-file" data-name="NO HOPE.ben">NO HOPE.ben</span><br>
+        <span class="secret-file" data-name="TROJAN ACTIVATED.bet">TROJAN ACTIVATED.bet</span><br>
+        <span class="secret-file" data-name="WATCHING.ben">WATCHING.ben</span><br>
+      `;
+            createWindow("Файловый менеджер", div);
+
+            const benFile = div.querySelector(".file-ben");
+            benFile.onclick = () => startBenSequence();
+
+            const secretEls = div.querySelectorAll(".secret-file");
+            secretEls.forEach(el => {
+                el.onclick = () => {
+                    if (!benActive) {
+                        alert("Кажется, тут что-то странное, но пока ничего не происходит...");
+                        return;
+                    }
+                    if (!el.classList.contains("found")) {
+                        el.classList.add("found");
+                        secretsFound++;
+                        alert("Секретный файл найден: " + el.dataset.name);
+                        checkBenQuestComplete();
+                    }
+                };
+            });
+        }
+
+        function openEditor() {
+            const ta = document.createElement("textarea");
+            ta.style.width = "100%";
+            ta.style.height = "100%";
+            ta.value = "Это текстовый редактор Mincrosoft Forms.\nПиши что хочешь :)";
+            createWindow("Текстовый редактор", ta);
+        }
+
+        function openBrowser() {
+            const div = document.createElement("div");
+            div.innerHTML = `
+        <p><strong>Forms Browser</strong></p>
+        <p>Фейковый интернет. Никаких реальных вирусов.</p>
+        <button id="btn-download-ben">Скачать BEN.EXE</button>
+      `;
+            createWindow("Браузер", div);
+
+            const btn = div.querySelector("#btn-download-ben");
+            btn.onclick = () => {
+                startBenSequence();
+            };
+        }
+
+        startFiles.onclick = () => { startMenu.style.display = "none"; openFileManager(); };
+        startEditor.onclick = () => { startMenu.style.display = "none"; openEditor(); };
+        startBrowser.onclick = () => { startMenu.style.display = "none"; openBrowser(); };
+
+        iconFiles.onclick = openFileManager;
+        iconEditor.onclick = openEditor;
+        iconBrowser.onclick = openBrowser;
+
+        /* BEN.EXE — внутриигровой квест */
+        const benMessages = [
+            "I̶̤͎͘D̶̢̆͑̚Ḯ̸̿ͅŎ̵̧̪͘͘T̴̞͠.̷̳̭̏̓.̶͇͈̑.̴̻̀͝",
+            "Ń̸͎͖̻ͅO̶͍̅͂Ẁ̵̹͆͋ ̷̧͚͙̦̟̉̈́Ỵ̷̧͉͛͆͌Ö̵͉̭̤̻̲́͝Ų̸̼͈̄̄̅͐̕ ̷̭̙̪̤̉̆W̸̳͎͔̗͓͋͛̑I̸̧̛̩̦L̴̖̣̮̜͑̿L̷̨̠̖̾̈́ͅ ̵̝̙̈́͋̊͋͠P̶̧̨̛̟͙͙̄̓̎Ḻ̸̺̻̾̒͗͜͡À̶̤̾ͮ̚Y̵̤̬͒̐͛̚ͅ ̶͖̾́̀M̸͓͉͍̯̊͌̿͘Ỵ̴̬̮̆͂ ̸̫̦̠̻́́ͅG̶͙͇͑͌Ȧ̸̤͎̱̝̚͠M̷̨͕͂Ḛ̸̕S̴̠̮̱͌",
+            "FIND ALL 3 SECRET FILES IN C:\\FORMS\\SECRET"
+        ];
+
+        const benFinalMessages = [
+            "F̶̭̥̹̱͓̔̓I̸̯͎̪͆N̶̖̱͕̱̓͊́͘E̷̙̺̖̯̐͒̎͟͠.̴̺̦̙̘̫̔̄.̵̡̫̗̆̋̄̋͠.̶͍̼̰̩͚̇̈̑́͠",
+            "B̶̢̀̈́̒̎͡U̴̫͓͙̠̝͡T̷̜͛͆̓̅̾ͅ ̸͓̘̭͇̅I̶̙̐̀͑̀ ̷̝͓̺̑̅̕͝W̴͈͛̒̚I̴̢̢̺̦̲̐͆̄̐́L̸̰̠̠̬̾̄̂̀L̴̼͙̎ ̵̠̍A̴͕̗̺̰̋̇N̸̜̜͉̒́͜Ȳ̴̟͔̳̞̂̊̈́͡W̶̬̱͖͍̰̏̈́̅A̸̮̖͈̿̔Y̷̡̛͓̽̅́͝Ŝ̴̗̭̓͛ ̸̧̹̺̑͐͘͝Ẉ̷͚̮̙̟͋̾̽̏̓A̷̧̢̼̥̳̒̾͛̽͠Ṯ̸̬̟͙͛̏̄͌ͅḨ̸̨̪̻̣͑͊Ị̵̢̢͈͑̊͜Ņ̴̯̭̪̾G̴͎̰̪̓̚͡ ̴̳̭̥͚̻͑͋Y̴̨̠̣̺̹̅̉́̏̃Õ̴͇̳͖̲͈Ȕ̴̘̣͙̌.̶̛̳̞̗̠̈́̆.̵̧͇͆̈́͗̈́̂.̶͈̪͖̹̀̆̈́.̴̙͑.̵̼̮̯̓"
+        ];
+
+        function startBenSequence() {
+            benActive = true;
+            benStep = 0;
+            secretsFound = 0;
+            infected = true; // после «заражения» при следующей загрузке будет красный экран
+            showBenPopup(benMessages[benStep], () => {
+                benStep++;
+                if (benStep < benMessages.length) {
+                    showBenPopup(benMessages[benStep], () => {
+                        benStep++;
+                        if (benStep < benMessages.length) {
+                            showBenPopup(benMessages[benStep], () => { });
+                        }
+                    });
+                }
+            });
+        }
+
+        function showBenPopup(text, onClose) {
+            const popup = document.createElement("div");
+            popup.className = "ben-popup";
+            popup.innerHTML = `
+        <div style="white-space:pre-wrap;">${text}</div>
+        <button>OK</button>
+      `;
+            const btn = popup.querySelector("button");
+            btn.onclick = () => {
+                popup.remove();
+                if (onClose) onClose();
+            };
+            screens.desktop.appendChild(popup);
+        }
+
+        function checkBenQuestComplete() {
+            if (secretsFound >= totalSecrets) {
+                benActive = false;
+                showBenPopup(benFinalMessages[0], () => {
+                    showBenPopup(benFinalMessages[1], () => { });
+                });
+            }
+        }
+
+        /* Старт системы */
+        startBoot();
+    </script>
+</body>
+</html>
